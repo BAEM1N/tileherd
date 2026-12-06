@@ -46,3 +46,4 @@ cargo build --release
 - 관리자 권한으로 실행된 창은 winpane도 관리자로 실행해야 옮겨진다.
 - Windows Terminal의 탭은 창 하나로 취급한다. 에이전트마다 칸을 나누려면 새 창(Ctrl+Shift+N)으로 연다.
 - 칸 크기를 마우스로 조절하는 기능은 아직 없다(놓으면 칸 크기로 돌아간다).
+- 터미널 글꼴은 칸 폭에 `[terminal_font] columns`글자가 들어가게 창마다 맞춘다. 바뀐 창만 잠깐 앞으로 가져와 Ctrl+0, Ctrl+=, Ctrl+- 를 보낸 뒤 원래 창으로 돌아간다.

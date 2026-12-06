@@ -2,6 +2,7 @@
 //! winpane: 코딩 에이전트 터미널과 AI 데스크톱 앱 창을 자체 분할 레이아웃으로 배치한다.
 
 mod config;
+mod font;
 mod layout;
 mod overlay;
 mod win;
@@ -26,6 +27,7 @@ use windows_sys::Win32::UI::WindowsAndMessaging::*;
 const WM_TRAY: u32 = WM_APP + 1;
 const WM_DRAGGED: u32 = WM_APP + 2;
 const TIMER_CHANGED: usize = 1;
+const TIMER_FONT: usize = 2;
 
 #[derive(Clone, Copy, Debug)]
 enum Action {
@@ -59,6 +61,8 @@ struct App {
     last_sig: Vec<(isize, isize)>,
     overlay: HWND,
     msg_hwnd: HWND,
+    fonts: font::FontState,
+    font_base: i32,
 }
 
 thread_local! {
@@ -82,6 +86,7 @@ impl App {
     fn new(cfg: Config) -> App {
         let layout = cfg.layouts.iter().position(|l| l.name == cfg.default_layout).unwrap_or(0);
         let auto = cfg.auto_arrange;
+        let font_base = cfg.terminal_font.base.or_else(font::terminal_base_size).unwrap_or(12);
         App {
             cfg,
             layout,
@@ -92,6 +97,8 @@ impl App {
             last_sig: Vec::new(),
             overlay: null_mut(),
             msg_hwnd: null_mut(),
+            fonts: font::FontState::new(),
+            font_base,
         }
     }
 
@@ -151,6 +158,7 @@ impl App {
     /// 모든 모니터에서 관리 대상 창을 칸에 맞춘다.
     fn arrange(&mut self) {
         let wins = self.managed();
+        let mut placed = Vec::new();
         for m in win::monitors() {
             let on: Vec<&Win> = wins.iter().filter(|w| w.monitor == m.handle).collect();
             if on.is_empty() {
@@ -161,9 +169,13 @@ impl App {
             let slots = layout::assign(&pins, zones.len());
             for (w, z) in on.iter().zip(slots) {
                 win::place(w.hwnd, zones[z]);
+                placed.push((w.hwnd, w.exe.clone(), zones[z]));
             }
         }
         self.last_sig = App::signature(&self.managed());
+        if self.fonts.plan(&self.cfg.terminal_font, &placed) && !self.msg_hwnd.is_null() {
+            unsafe { SetTimer(self.msg_hwnd, TIMER_FONT, 150, None) };
+        }
     }
 
     /// 모니터 `mon`에 있는 관리 창들 (배치 순서)
@@ -292,6 +304,9 @@ impl App {
                 Ok(cfg) => {
                     let name = self.layout().name.clone();
                     self.layout = cfg.layouts.iter().position(|l| l.name == name).unwrap_or(0);
+                    if let Some(b) = cfg.terminal_font.base.or_else(font::terminal_base_size) {
+                        self.font_base = b;
+                    }
                     self.cfg = cfg;
                     self.unregister_hotkeys();
                     self.register_hotkeys();
@@ -549,6 +564,17 @@ unsafe extern "system" fn msg_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM)
         WM_TIMER if wp == TIMER_CHANGED => {
             KillTimer(hwnd, TIMER_CHANGED);
             with_app(|app| app.on_changed());
+            0
+        }
+        WM_TIMER if wp == TIMER_FONT => {
+            // 단축키를 아직 누르고 있으면 손을 뗄 때까지 기다린다.
+            if font::FontState::ready() {
+                KillTimer(hwnd, TIMER_FONT);
+                with_app(|app| {
+                    let base = app.font_base;
+                    app.fonts.apply(base);
+                });
+            }
             0
         }
         WM_DRAGGED => {

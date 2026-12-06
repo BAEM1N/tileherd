@@ -20,6 +20,14 @@ auto_arrange = true
 # 최소화된 창도 배치에 넣을지(넣으면 복원된다)
 include_minimized = false
 
+# Windows Terminal 글꼴을 칸 폭에 맞춰 창마다 바꾼다
+[terminal_font]
+enabled = true
+columns = 80   # 칸 폭에 들어갈 글자 수
+min = 9
+max = 16       # 보통 터미널 기본 크기와 같게
+# base = 16    # 터미널 기본 크기. 비우면 터미널 설정에서 읽는다
+
 # 관리 대상 앱. exe는 실행 파일 이름(대소문자 무시), title은 창 제목에 들어간 글자.
 # 둘 다 적으면 둘 다 맞아야 한다. zone = 번호(1부터)를 적으면 그 칸에 고정한다.
 # 어떤 이름인지 모르면 터미널에서  winpane list
@@ -90,8 +98,26 @@ pub struct Config {
     pub modifier: String,
     pub auto_arrange: bool,
     pub include_minimized: bool,
+    pub terminal_font: TermFont,
     pub apps: Vec<AppRule>,
     pub layouts: Vec<Layout>,
+}
+
+#[derive(Deserialize, Clone, Debug)]
+#[serde(default)]
+pub struct TermFont {
+    pub enabled: bool,
+    pub exe: String,
+    pub columns: i32,
+    pub min: i32,
+    pub max: i32,
+    pub base: Option<i32>,
+}
+
+impl Default for TermFont {
+    fn default() -> Self {
+        TermFont { enabled: true, exe: "WindowsTerminal.exe".into(), columns: 80, min: 9, max: 16, base: None }
+    }
 }
 
 impl Default for Config {
@@ -102,6 +128,7 @@ impl Default for Config {
             modifier: "ctrl+alt".into(),
             auto_arrange: true,
             include_minimized: false,
+            terminal_font: TermFont::default(),
             apps: Vec::new(),
             layouts: Vec::new(),
         }
