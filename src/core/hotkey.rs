@@ -203,7 +203,7 @@ mod tests {
     fn parse_and_print() {
         let c = Combo::parse("ctrl+alt+shift+left").unwrap();
         assert!(c.ctrl && c.alt && c.shift && !c.win);
-        assert_eq!(c.to_string(), "Ctrl+Alt+Shift+Left");
+        assert_eq!(c.to_string(), format!("Ctrl+{ALT_NAME}+Shift+Left"));
         assert_eq!(Combo::parse("Ctrl+Alt+=").unwrap().key, "=");
         assert_eq!(Combo::parse("cmd+opt+plus").unwrap().to_string(), format!("{ALT_NAME}+{WIN_NAME}+="));
         assert!(Combo::parse("").is_none());
