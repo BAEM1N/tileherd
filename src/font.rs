@@ -53,7 +53,7 @@ impl FontState {
     }
 
     /// 정렬 결과를 받아 바꿀 창을 모아 둔다. 바꿀 것이 있으면 true.
-    pub fn plan(&mut self, f: &TermFont, placed: &[(HWND, String, RECT)]) -> bool {
+    pub fn plan(&mut self, f: &TermFont, offset: i32, placed: &[(HWND, String, RECT)]) -> bool {
         let alive: Vec<isize> = placed.iter().map(|p| p.0 as isize).collect();
         self.applied.retain(|k, _| alive.contains(k));
         self.pending.clear();
@@ -64,7 +64,7 @@ impl FontState {
             if !exe.eq_ignore_ascii_case(&f.exe) {
                 continue;
             }
-            let want = target_size(f, *h, r.right - r.left);
+            let want = (target_size(f, *h, r.right - r.left) + offset).clamp(6, 40);
             let have = self.applied.get(&(*h as isize)).copied();
             if have != Some(want) {
                 self.pending.push((*h, want));
@@ -148,4 +148,17 @@ fn chord(vk: VIRTUAL_KEY) {
     let seq = [key(VK_CONTROL, false), key(vk, false), key(vk, true), key(VK_CONTROL, true)];
     unsafe { SendInput(seq.len() as u32, seq.as_ptr(), std::mem::size_of::<INPUT>() as i32) };
     std::thread::sleep(std::time::Duration::from_millis(20));
+}
+
+fn offset_path() -> std::path::PathBuf {
+    crate::config::dir().join("font_offset.txt")
+}
+
+/// 단축키로 조정한 일괄 증감값(pt)
+pub fn load_offset() -> i32 {
+    std::fs::read_to_string(offset_path()).ok().and_then(|s| s.trim().parse().ok()).unwrap_or(0)
+}
+
+pub fn save_offset(v: i32) {
+    let _ = std::fs::write(offset_path(), v.to_string());
 }

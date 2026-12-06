@@ -41,6 +41,9 @@ enum Action {
     NextMonitor,
     Release,
     ShowZones,
+    FontUp,
+    FontDown,
+    FontReset,
     ToggleAuto,
     Reload,
     OpenConfig,
@@ -63,6 +66,7 @@ struct App {
     msg_hwnd: HWND,
     fonts: font::FontState,
     font_base: i32,
+    font_offset: i32,
 }
 
 thread_local! {
@@ -99,6 +103,7 @@ impl App {
             msg_hwnd: null_mut(),
             fonts: font::FontState::new(),
             font_base,
+            font_offset: font::load_offset(),
         }
     }
 
@@ -173,7 +178,7 @@ impl App {
             }
         }
         self.last_sig = App::signature(&self.managed());
-        if self.fonts.plan(&self.cfg.terminal_font, &placed) && !self.msg_hwnd.is_null() {
+        if self.fonts.plan(&self.cfg.terminal_font, self.font_offset, &placed) && !self.msg_hwnd.is_null() {
             unsafe { SetTimer(self.msg_hwnd, TIMER_FONT, 150, None) };
         }
     }
@@ -294,6 +299,15 @@ impl App {
                 }
             }
             Action::ShowZones => self.show_zones(1500),
+            Action::FontUp | Action::FontDown | Action::FontReset => {
+                self.font_offset = match a {
+                    Action::FontUp => (self.font_offset + 1).min(20),
+                    Action::FontDown => (self.font_offset - 1).max(-10),
+                    _ => 0,
+                };
+                font::save_offset(self.font_offset);
+                self.arrange();
+            }
             Action::ToggleAuto => {
                 self.auto = !self.auto;
                 if self.auto {
@@ -378,6 +392,9 @@ impl App {
             (m, b'X' as u16, Action::Release, "X"),
             (m, VK_SPACE, Action::ShowZones, "Space"),
             (m, b'T' as u16, Action::ToggleAuto, "T"),
+            (m, VK_OEM_PLUS, Action::FontUp, "="),
+            (m, VK_OEM_MINUS, Action::FontDown, "-"),
+            (m, b'0' as u16, Action::FontReset, "0"),
             (m, b'R' as u16, Action::Reload, "R"),
         ];
         for d in 1..=9u16 {
@@ -514,6 +531,10 @@ fn tray_menu(hwnd: HWND) {
         item(menu, 2, format!("칸 번호 보기\t{m}+Space"), false);
         item(menu, 3, format!("자동 정렬\t{m}+T"), auto);
         AppendMenuW(menu, MF_SEPARATOR, 0, std::ptr::null());
+        item(menu, 10, format!("터미널 글꼴 키우기\t{m}+="), false);
+        item(menu, 11, format!("터미널 글꼴 줄이기\t{m}+-"), false);
+        item(menu, 12, format!("터미널 글꼴 원래대로\t{m}+0"), false);
+        AppendMenuW(menu, MF_SEPARATOR, 0, std::ptr::null());
         item(menu, 4, "설정 열기".into(), false);
         item(menu, 5, format!("설정 다시 읽기\t{m}+R"), false);
         item(menu, 6, "Windows 시작 시 실행".into(), startup_enabled());
@@ -533,6 +554,9 @@ fn tray_menu(hwnd: HWND) {
             5 => Some(Action::Reload),
             6 => Some(Action::ToggleStartup),
             9 => Some(Action::Quit),
+            10 => Some(Action::FontUp),
+            11 => Some(Action::FontDown),
+            12 => Some(Action::FontReset),
             n if n >= 100 && n < 100 + layouts.len() => {
                 with_app(|app| {
                     app.layout = n - 100;

@@ -23,8 +23,8 @@ include_minimized = false
 # Windows Terminal 글꼴을 칸 폭에 맞춰 창마다 바꾼다
 [terminal_font]
 enabled = true
-columns = 80   # 칸 폭에 들어갈 글자 수
-min = 9
+columns = 65   # 칸 폭에 들어갈 글자 수 (줄이면 글꼴이 커진다)
+min = 10
 max = 16       # 보통 터미널 기본 크기와 같게
 # base = 16    # 터미널 기본 크기. 비우면 터미널 설정에서 읽는다
 
@@ -116,7 +116,7 @@ pub struct TermFont {
 
 impl Default for TermFont {
     fn default() -> Self {
-        TermFont { enabled: true, exe: "WindowsTerminal.exe".into(), columns: 80, min: 9, max: 16, base: None }
+        TermFont { enabled: true, exe: "WindowsTerminal.exe".into(), columns: 65, min: 10, max: 16, base: None }
     }
 }
 
