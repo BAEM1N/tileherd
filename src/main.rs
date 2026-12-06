@@ -1,6 +1,6 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
 #![cfg_attr(not(windows), allow(dead_code))]
-//! winpane: 코딩 에이전트 터미널과 AI 데스크톱 앱 창을 자체 분할 레이아웃으로 배치한다.
+//! tileherd: 코딩 에이전트 터미널과 AI 데스크톱 앱 창을 자체 분할 레이아웃으로 배치한다.
 
 mod core;
 mod platform;
@@ -9,14 +9,14 @@ mod settings;
 use crate::core::config;
 use crate::core::engine::Engine;
 
-const HELP: &str = "winpane — 창 자동 분할 배치
+const HELP: &str = "tileherd — 창 자동 분할 배치
 
-  winpane                     상주 실행 (트레이, 단축키, 자동 정렬)
-  winpane settings            설정 창
-  winpane list                열린 창의 실행 파일·클래스·제목 (● = 관리 대상)
-  winpane arrange [레이아웃]   한 번만 정렬
-  winpane config              설정 파일 경로
-  winpane --version";
+  tileherd                     상주 실행 (트레이, 단축키, 자동 정렬)
+  tileherd settings            설정 창
+  tileherd list                열린 창의 실행 파일·클래스·제목 (● = 관리 대상)
+  tileherd arrange [레이아웃]   한 번만 정렬
+  tileherd config              설정 파일 경로
+  tileherd --version";
 
 fn cmd_list() {
     let engine = Engine::new(config::load().unwrap_or_default());
@@ -57,7 +57,7 @@ fn main() {
         Some("list") => cmd_list(),
         Some("arrange") => cmd_arrange(args.get(1).map(String::as_str)),
         Some("config") => println!("{}", config::path().display()),
-        Some("--version" | "-V") => println!("winpane {}", env!("CARGO_PKG_VERSION")),
+        Some("--version" | "-V") => println!("tileherd {}", env!("CARGO_PKG_VERSION")),
         _ => println!("{HELP}"),
     }
 }

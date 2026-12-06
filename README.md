@@ -1,8 +1,8 @@
-# winpane
+# tileherd
 
 **Auto-arrange your AI agent terminals and desktop apps into your own split layouts.**
 
-Running five Claude Code / Codex / Gemini CLI sessions in Windows Terminal next to the Claude, ChatGPT and Gemini desktop apps? winpane keeps them tiled for you — without replacing your desktop with a tiling window manager. It only touches the apps you choose.
+Running five Claude Code / Codex / Gemini CLI sessions in Windows Terminal next to the Claude, ChatGPT and Gemini desktop apps? tileherd keeps them tiled for you — without replacing your desktop with a tiling window manager. It only touches the apps you choose.
 
 > Status: Windows works today. macOS and Linux are planned — see [docs/PLATFORMS.md](docs/PLATFORMS.md).
 
@@ -25,8 +25,8 @@ Download the installer or portable zip from Releases, or build:
 
 ```powershell
 cargo build --release
-.\target\release\winpane.exe            # tray app
-.\target\release\winpane.exe settings   # settings window
+.\target\release\tileherd.exe            # tray app
+.\target\release\tileherd.exe settings   # settings window
 ```
 
 winget / Scoop manifests are in [packaging/](packaging/).
@@ -51,18 +51,18 @@ winget / Scoop manifests are in [packaging/](packaging/).
 ## CLI
 
 ```
-winpane                     run in tray
-winpane settings            settings window
-winpane list                list windows (● = managed) — handy for writing rules
-winpane arrange [layout]    arrange once and exit
-winpane config              print config path
+tileherd                     run in tray
+tileherd settings            settings window
+tileherd list                list windows (● = managed) — handy for writing rules
+tileherd arrange [layout]    arrange once and exit
+tileherd config              print config path
 ```
 
-Config lives in `%APPDATA%\winpane\config.toml` (macOS: `~/Library/Application Support/winpane`, Linux: `~/.config/winpane`).
+Config lives in `%APPDATA%\tileherd\config.toml` (macOS: `~/Library/Application Support/tileherd`, Linux: `~/.config/tileherd`).
 
 ## Limitations
 
-- Windows of elevated (admin) processes can only be moved if winpane also runs elevated.
+- Windows of elevated (admin) processes can only be moved if tileherd also runs elevated.
 - Windows Terminal tabs share one window. Open a new window (Ctrl+Shift+N) per agent to give each its own zone.
 - Zone borders cannot be dragged to resize yet.
 

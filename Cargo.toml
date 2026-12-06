@@ -1,5 +1,5 @@
 [package]
-name = "winpane"
+name = "tileherd"
 version = "0.2.0"
 edition = "2021"
 description = "Auto-arrange AI agent terminals and desktop apps into your own split layouts"

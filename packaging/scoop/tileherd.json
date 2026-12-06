@@ -1,0 +1,27 @@
+{
+    "version": "0.2.0",
+    "description": "Auto-arrange AI agent terminals and desktop apps into your own split layouts",
+    "homepage": "https://github.com/BAEM1N/tileherd",
+    "license": "MIT|Apache-2.0",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/BAEM1N/tileherd/releases/download/v0.2.0/tileherd-0.2.0-windows-x64.zip",
+            "hash": "SHA256_FROM_RELEASE"
+        },
+        "arm64": {
+            "url": "https://github.com/BAEM1N/tileherd/releases/download/v0.2.0/tileherd-0.2.0-windows-arm64.zip",
+            "hash": "SHA256_FROM_RELEASE"
+        }
+    },
+    "bin": "tileherd.exe",
+    "shortcuts": [["tileherd.exe", "tileherd"]],
+    "persist": [],
+    "checkver": "github",
+    "autoupdate": {
+        "architecture": {
+            "64bit": { "url": "https://github.com/BAEM1N/tileherd/releases/download/v$version/tileherd-$version-windows-x64.zip" },
+            "arm64": { "url": "https://github.com/BAEM1N/tileherd/releases/download/v$version/tileherd-$version-windows-arm64.zip" }
+        },
+        "hash": { "url": "$url.sha256" }
+    }
+}

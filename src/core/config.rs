@@ -3,7 +3,7 @@ use std::collections::BTreeMap;
 use std::path::PathBuf;
 
 /// 처음 실행할 때 설정 폴더에 써 두는 기본 설정.
-pub const DEFAULT_CONFIG: &str = r#"# winpane 설정 — 설정 창(트레이 메뉴 '설정…')에서 고쳐도 되고 이 파일을 직접 고쳐도 된다.
+pub const DEFAULT_CONFIG: &str = r#"# tileherd 설정 — 설정 창(트레이 메뉴 '설정…')에서 고쳐도 되고 이 파일을 직접 고쳐도 된다.
 # 직접 고친 뒤에는 트레이 메뉴의 '설정 다시 읽기' 또는 Ctrl+Alt+R
 
 # 창 사이와 화면 가장자리 간격(px)
@@ -199,7 +199,7 @@ pub fn dir() -> PathBuf {
     let base = std::env::var_os("XDG_CONFIG_HOME")
         .map(PathBuf::from)
         .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config")));
-    base.unwrap_or_else(|| PathBuf::from(".")).join("winpane")
+    base.unwrap_or_else(|| PathBuf::from(".")).join("tileherd")
 }
 
 pub fn path() -> PathBuf {
@@ -233,7 +233,7 @@ pub fn load() -> Result<Config, String> {
 pub fn save(cfg: &Config) -> Result<(), String> {
     let body = toml::to_string_pretty(cfg).map_err(|e| e.to_string())?;
     let text = format!(
-        "# winpane 설정 — 설정 창에서 저장함. 항목 설명은 README 참고.\n# 단축키의 빈 글(\"\")은 그 동작을 끈다.\n\n{body}"
+        "# tileherd 설정 — 설정 창에서 저장함. 항목 설명은 README 참고.\n# 단축키의 빈 글(\"\")은 그 동작을 끈다.\n\n{body}"
     );
     std::fs::create_dir_all(dir()).map_err(|e| e.to_string())?;
     let tmp = path().with_extension("toml.tmp");

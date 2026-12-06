@@ -39,7 +39,7 @@ thread_local! {
 
 pub fn log(msg: &str) {
     eprintln!("{msg}");
-    let p = config::dir().join("winpane.log");
+    let p = config::dir().join("tileherd.log");
     if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(p) {
         let _ = writeln!(f, "{msg}");
     }
@@ -47,7 +47,7 @@ pub fn log(msg: &str) {
 
 fn error_box(msg: &str) {
     log(msg);
-    unsafe { MessageBoxW(null_mut(), wide(msg).as_ptr(), wide("winpane").as_ptr(), MB_OK | MB_ICONWARNING) };
+    unsafe { MessageBoxW(null_mut(), wide(msg).as_ptr(), wide("tileherd").as_ptr(), MB_OK | MB_ICONWARNING) };
 }
 
 fn with(f: impl FnOnce(&mut Daemon)) {
@@ -162,7 +162,7 @@ fn tray(hwnd: HWND, add: bool) {
             nid.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP;
             nid.uCallbackMessage = WM_TRAY;
             nid.hIcon = make_icon();
-            let tip = wide("winpane · 클릭하면 정렬");
+            let tip = wide("tileherd · 클릭하면 정렬");
             nid.szTip[..tip.len()].copy_from_slice(&tip);
             Shell_NotifyIconW(NIM_ADD, &nid);
         } else {
@@ -329,9 +329,9 @@ unsafe extern "system" fn win_event(_: HWINEVENTHOOK, event: u32, hwnd: HWND, id
 }
 
 pub fn run_daemon() {
-    let _mutex = unsafe { CreateMutexW(std::ptr::null(), 1, wide("Local\\winpane-single").as_ptr()) };
+    let _mutex = unsafe { CreateMutexW(std::ptr::null(), 1, wide("Local\\tileherd-single").as_ptr()) };
     if unsafe { GetLastError() } == ERROR_ALREADY_EXISTS {
-        eprintln!("winpane이 이미 실행 중입니다. 트레이 아이콘을 확인하세요.");
+        eprintln!("tileherd이 이미 실행 중입니다. 트레이 아이콘을 확인하세요.");
         return;
     }
     let cfg = config::load().unwrap_or_else(|e| {
@@ -347,7 +347,7 @@ pub fn run_daemon() {
         wc.lpszClassName = class.as_ptr();
         RegisterClassW(&wc);
         let msg_hwnd = CreateWindowExW(
-            WS_EX_TOOLWINDOW, class.as_ptr(), wide("winpane").as_ptr(), WS_POPUP,
+            WS_EX_TOOLWINDOW, class.as_ptr(), wide("tileherd").as_ptr(), WS_POPUP,
             0, 0, 0, 0, null_mut(), null_mut(), inst, std::ptr::null(),
         );
         MSG_HWND.with(|m| *m.borrow_mut() = msg_hwnd);

@@ -26,7 +26,7 @@ use windows_sys::Win32::UI::WindowsAndMessaging::*;
 pub const SUPPORTED: bool = true;
 
 /// 상주 프로그램 메시지 창의 클래스 이름
-pub(crate) const MSG_CLASS: &str = "winpane_msg";
+pub(crate) const MSG_CLASS: &str = "tileherd_msg";
 pub(crate) const WM_RELOAD: u32 = WM_APP + 3;
 pub(crate) const WM_SUSPEND: u32 = WM_APP + 4;
 
@@ -260,15 +260,15 @@ fn reg(args: &[&str]) -> bool {
 }
 
 pub fn startup_enabled() -> bool {
-    reg(&["query", RUN_KEY, "/v", "winpane"])
+    reg(&["query", RUN_KEY, "/v", "tileherd"])
 }
 
 pub fn set_startup(on: bool) {
     if !on {
-        reg(&["delete", RUN_KEY, "/v", "winpane", "/f"]);
+        reg(&["delete", RUN_KEY, "/v", "tileherd", "/f"]);
     } else if let Ok(exe) = std::env::current_exe() {
         let val = format!("\"{}\"", exe.display());
-        reg(&["add", RUN_KEY, "/v", "winpane", "/t", "REG_SZ", "/d", &val, "/f"]);
+        reg(&["add", RUN_KEY, "/v", "tileherd", "/t", "REG_SZ", "/d", &val, "/f"]);
     }
 }
 

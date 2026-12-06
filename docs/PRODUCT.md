@@ -6,7 +6,7 @@
 
 ## 겨냥하는 빈자리 (2026-12 조사)
 
-| 비교 대상 | 그쪽 방식 | winpane |
+| 비교 대상 | 그쪽 방식 | tileherd |
 |---|---|---|
 | FancyZones, Rectangle, Magnet | 사용자가 칸에 직접 끌어 넣음 | 창 개수와 앱 규칙으로 자동 배치 |
 | komorebi, GlazeWM, yabai, AeroSpace, i3 | 데스크톱 전체를 타일링으로 바꿈, 설정 파일 | 고른 앱만 관리, 설정 창 |
@@ -17,7 +17,7 @@
 
 ## 이름
 
-`winpane`은 crates.io에 다른 프로젝트(Windows 오버레이 SDK)가 이미 쓰고 있고 Windows 전용처럼 들린다. 공개 전에 바꾼다. 조사 시점에 crates.io와 GitHub에서 비어 있던 후보: **tileherd**, **panehive**, quiltpane, tilewise, zoneling. 상표·도메인은 따로 확인한다.
+처음 이름 `winpane`은 crates.io에 다른 프로젝트(Windows 오버레이 SDK)가 이미 쓰고 있고 Windows 전용처럼 들려서 2026-12-06 `tileherd`로 바꿨다(여러 에이전트 창을 몰고 다닌다는 뜻). 조사 시점에 crates.io·GitHub에 같은 이름이 없었다. 상표·도메인은 따로 확인한다.
 
 ## 라이선스
 

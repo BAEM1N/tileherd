@@ -44,13 +44,13 @@ pub fn run(page: Option<&str>) {
     };
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_title("winpane 설정")
+            .with_title("tileherd 설정")
             .with_inner_size([980.0, 680.0])
             .with_min_inner_size([760.0, 520.0]),
         ..Default::default()
     };
     let _ = eframe::run_native(
-        "winpane 설정",
+        "tileherd 설정",
         options,
         Box::new(move |cc| {
             theme::apply(&cc.egui_ctx);
@@ -87,9 +87,9 @@ impl SettingsApp {
                 self.saved = self.cfg.clone();
                 platform::notify_daemon(DaemonMsg::Reload);
                 self.status = if platform::daemon_running() {
-                    "저장했습니다. 실행 중인 winpane에 바로 적용됩니다.".into()
+                    "저장했습니다. 실행 중인 tileherd에 바로 적용됩니다.".into()
                 } else {
-                    "저장했습니다. winpane을 실행하면 적용됩니다.".into()
+                    "저장했습니다. tileherd을 실행하면 적용됩니다.".into()
                 };
             }
             Err(e) => self.status = format!("저장하지 못했습니다: {e}"),
@@ -98,7 +98,7 @@ impl SettingsApp {
 
     fn nav(&mut self, ui: &mut egui::Ui) {
         ui.add_space(14.0);
-        ui.label(RichText::new("winpane").size(18.0).strong());
+        ui.label(RichText::new("tileherd").size(18.0).strong());
         ui.label(RichText::new(format!("v{}", env!("CARGO_PKG_VERSION"))).color(theme::MUTED));
         ui.add_space(18.0);
         for (p, name) in
@@ -113,7 +113,7 @@ impl SettingsApp {
         ui.with_layout(egui::Layout::bottom_up(egui::Align::Min), |ui| {
             ui.add_space(12.0);
             let running = platform::daemon_running();
-            if !running && platform::SUPPORTED && ui.button("winpane 시작").clicked() {
+            if !running && platform::SUPPORTED && ui.button("tileherd 시작").clicked() {
                 if let Ok(exe) = std::env::current_exe() {
                     let _ = std::process::Command::new(exe).spawn();
                 }
@@ -346,7 +346,7 @@ impl SettingsApp {
     fn page_hotkeys(&mut self, ui: &mut egui::Ui) {
         ui.heading("단축키");
         ui.label(
-            RichText::new("'입력'을 누르고 원하는 조합을 누르세요. 입력하는 동안에는 winpane 단축키가 잠시 꺼집니다. Win 키는 직접 체크합니다.")
+            RichText::new("'입력'을 누르고 원하는 조합을 누르세요. 입력하는 동안에는 tileherd 단축키가 잠시 꺼집니다. Win 키는 직접 체크합니다.")
                 .color(theme::MUTED),
         );
         ui.add_space(6.0);
@@ -468,7 +468,7 @@ impl SettingsApp {
             ui.checkbox(&mut c.include_minimized, "최소화된 창도 복원해서 배치");
             ui.end_row();
             ui.label("시작 프로그램");
-            if ui.checkbox(&mut self.startup, "컴퓨터를 켜면 winpane 실행").changed() {
+            if ui.checkbox(&mut self.startup, "컴퓨터를 켜면 tileherd 실행").changed() {
                 platform::set_startup(self.startup);
             }
             ui.end_row();

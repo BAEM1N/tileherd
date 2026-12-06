@@ -46,6 +46,6 @@ pub fn attach_console() {}
 
 pub fn run_daemon() {
     eprintln!(
-        "이 운영체제의 창 배치는 아직 지원하지 않습니다. 설정 창(winpane settings)은 쓸 수 있습니다.\n계획: docs/PLATFORMS.md"
+        "이 운영체제의 창 배치는 아직 지원하지 않습니다. 설정 창(tileherd settings)은 쓸 수 있습니다.\n계획: docs/PLATFORMS.md"
     );
 }

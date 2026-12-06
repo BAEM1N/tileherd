@@ -25,7 +25,7 @@ thread_local! {
 pub fn create() -> HWND {
     unsafe {
         let inst = GetModuleHandleW(std::ptr::null());
-        let class = wide("winpane_overlay");
+        let class = wide("tileherd_overlay");
         let mut wc: WNDCLASSW = std::mem::zeroed();
         wc.lpfnWndProc = Some(proc_);
         wc.hInstance = inst;
@@ -35,7 +35,7 @@ pub fn create() -> HWND {
         let hwnd = CreateWindowExW(
             WS_EX_LAYERED | WS_EX_TOPMOST | WS_EX_TRANSPARENT | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
             class.as_ptr(),
-            wide("winpane").as_ptr(),
+            wide("tileherd").as_ptr(),
             WS_POPUP,
             0,
             0,

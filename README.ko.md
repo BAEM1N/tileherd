@@ -1,8 +1,8 @@
-# winpane
+# tileherd
 
 **AI 에이전트 터미널과 데스크톱 앱 창을 내가 정한 분할 레이아웃으로 자동 배치합니다.**
 
-Windows Terminal에서 Claude Code, Codex, Gemini CLI 세션을 여럿 띄우고 Claude, ChatGPT, Gemini 데스크톱 앱까지 함께 쓰고 있다면, winpane이 그 창들을 칸에 맞춰 정리해 둡니다. 화면 전체를 타일링 창 관리자로 바꾸지 않고, 고른 앱의 창만 다룹니다.
+Windows Terminal에서 Claude Code, Codex, Gemini CLI 세션을 여럿 띄우고 Claude, ChatGPT, Gemini 데스크톱 앱까지 함께 쓰고 있다면, tileherd이 그 창들을 칸에 맞춰 정리해 둡니다. 화면 전체를 타일링 창 관리자로 바꾸지 않고, 고른 앱의 창만 다룹니다.
 
 > 현재 Windows를 지원합니다. macOS와 Linux 지원 계획은 [docs/PLATFORMS.md](docs/PLATFORMS.md)에 있습니다.
 
@@ -24,8 +24,8 @@ GitHub 릴리스에서 설치 프로그램이나 휴대용 zip을 받거나, 직
 
 ```powershell
 cargo build --release
-.\target\release\winpane.exe            # 트레이에 상주
-.\target\release\winpane.exe settings   # 설정 창
+.\target\release\tileherd.exe            # 트레이에 상주
+.\target\release\tileherd.exe settings   # 설정 창
 ```
 
 ## 기본 단축키 (Ctrl+Alt + …, 설정 창에서 모두 바꿀 수 있음)
@@ -34,7 +34,7 @@ A 정렬 · L 다음 레이아웃 · Shift+L 이전 레이아웃 · 1~9 그 칸�
 
 ## 한계
 
-- 관리자 권한으로 실행된 창을 옮기려면 winpane도 관리자 권한으로 실행해야 합니다.
+- 관리자 권한으로 실행된 창을 옮기려면 tileherd도 관리자 권한으로 실행해야 합니다.
 - Windows Terminal의 탭은 창 하나로 칩니다. 에이전트마다 칸을 따로 주려면 새 창(Ctrl+Shift+N)으로 엽니다.
 - 칸 경계를 마우스로 끌어 크기를 바꾸는 기능은 아직 없습니다.
 
