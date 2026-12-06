@@ -1,6 +1,7 @@
 //! 칸 번호를 잠깐 보여 주는 반투명 화면
 
-use crate::win::{self, wide};
+use super::wide;
+pub use crate::core::engine::Label;
 use std::cell::RefCell;
 use std::ptr::null_mut;
 use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
@@ -15,11 +16,6 @@ const LINE: u32 = 0x00FFB89D;
 const TEXT: u32 = 0x00FFFFFF;
 const HIDE_TIMER: usize = 7;
 
-pub struct Label {
-    pub rect: RECT,
-    pub big: String,
-    pub small: String,
-}
 
 thread_local! {
     static LABELS: RefCell<Vec<Label>> = const { RefCell::new(Vec::new()) };
@@ -57,7 +53,7 @@ pub fn create() -> HWND {
 
 /// 칸들을 `ms` 밀리초 동안 보여 준다.
 pub fn show(hwnd: HWND, labels: Vec<Label>, ms: u32) {
-    let ms_all = win::monitors();
+    let ms_all = super::monitors();
     if ms_all.is_empty() {
         return;
     }

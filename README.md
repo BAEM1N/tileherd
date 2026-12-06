@@ -1,50 +1,71 @@
-# winpane — 창 자동 분할 배치
+# winpane
 
-PowerShell 코딩 에이전트 터미널과 Claude·ChatGPT·Gemini·Codex 데스크톱 앱 창을 자체 분할 레이아웃에 맞춰 배치하는 Windows 도구. Rust, Win32 API만 사용(실행 파일 약 600KB, 상주 시 CPU 거의 0).
+**Auto-arrange your AI agent terminals and desktop apps into your own split layouts.**
 
-## 실행
+Running five Claude Code / Codex / Gemini CLI sessions in Windows Terminal next to the Claude, ChatGPT and Gemini desktop apps? winpane keeps them tiled for you — without replacing your desktop with a tiling window manager. It only touches the apps you choose.
+
+> Status: Windows works today. macOS and Linux are planned — see [docs/PLATFORMS.md](docs/PLATFORMS.md).
+
+![Settings – apps](docs/images/settings-apps.png)
+
+## Features
+
+- **Rule-based**: manage only the apps you pick (by executable, title, or class). Everything else is left alone.
+- **Auto layout**: splits each monitor by window count (3 → three columns, 5 → 3 + 2, 10 → 3/3/4). Portrait monitors flip rows and columns.
+- **Your own layouts**: equal grids or free ratio zones (`[x, y, w, h]`), cycled with a hotkey.
+- **Re-fills on change**: when a managed window opens, closes or minimizes, the rest re-tile.
+- **Drag to swap**: drop a managed window onto another zone to swap places.
+- **Terminal font fitting**: Windows Terminal font size follows each zone's width, with global +/- hotkeys.
+- **Settings app**: pick apps from currently open windows, edit layouts with live preview, rebind every hotkey by pressing it.
+- **Light**: single ~6 MB executable, near-zero idle CPU. Per-monitor DPI aware, aligns to visible frames (no shadow gaps).
+
+## Install (Windows)
+
+Download the installer or portable zip from Releases, or build:
 
 ```powershell
 cargo build --release
-.\target\release\winpane.exe            # 트레이에 상주
-.\target\release\winpane.exe list       # 열린 창의 실행 파일·클래스·제목 (● = 관리 대상)
-.\target\release\winpane.exe arrange 2x2  # 한 번만 정렬
+.\target\release\winpane.exe            # tray app
+.\target\release\winpane.exe settings   # settings window
 ```
 
-트레이 아이콘 왼쪽 클릭 = 정렬, 오른쪽 클릭 = 레이아웃 선택·자동 정렬·설정·시작 프로그램 등록·종료.
+winget / Scoop manifests are in [packaging/](packaging/).
 
-## 단축키 (기본 Ctrl+Alt, 설정 `modifier`로 변경)
+## Default hotkeys (Ctrl+Alt + …, all rebindable)
 
-| 키 | 동작 |
+| Key | Action |
 |---|---|
-| A | 지금 정렬 |
-| L / Shift+L | 다음 / 이전 레이아웃 |
-| 1~9 | 앞에 있는 창을 그 번호 칸으로(그 칸 창과 자리 바꿈) |
-| → / ← | 다음 / 이전 칸 창과 자리 바꿈 |
-| Enter | 1번 칸(주 화면)으로 |
-| M | 다음 모니터로 |
-| X | 앞에 있는 창을 관리에서 빼기 |
-| Space | 칸 번호 보기 |
-| T | 자동 정렬 켜기/끄기 |
-| = / - / 0 | 터미널 글꼴 전체 키우기 / 줄이기 / 원래대로 (값은 font_offset.txt에 저장) |
-| R | 설정 다시 읽기 |
+| A | Arrange now |
+| L / Shift+L | Next / previous layout |
+| 1–9 | Move focused window to zone N (swap) |
+| → / ← | Swap with next / previous zone |
+| Enter | Move to zone 1 (main) |
+| M | Move to next monitor |
+| X | Stop managing focused window |
+| Space | Show zone numbers |
+| T | Toggle auto-arrange |
+| = / - / 0 | Terminal font bigger / smaller / reset (all windows) |
+| S | Open settings |
+| R | Reload config |
 
-관리 대상이 아닌 창도 1~9, →/←, Enter, M을 누르면 관리에 들어간다.
+## CLI
 
-## 동작
+```
+winpane                     run in tray
+winpane settings            settings window
+winpane list                list windows (● = managed) — handy for writing rules
+winpane arrange [layout]    arrange once and exit
+winpane config              print config path
+```
 
-- 관리 대상 창이 열리거나 닫히거나 최소화되면 남은 창으로 화면을 다시 채운다(`auto_arrange`).
-- 관리 창을 마우스로 끌어 다른 칸 위에 놓으면 그 칸의 창과 자리를 바꾼다.
-- 모니터마다 그 모니터에 있는 창끼리 나눈다. 세로 모니터는 자동 레이아웃의 가로세로를 바꾼다.
-- 창 그림자를 빼고 보이는 테두리 기준으로 맞추고, 모니터마다 다른 DPI를 따른다.
+Config lives in `%APPDATA%\winpane\config.toml` (macOS: `~/Library/Application Support/winpane`, Linux: `~/.config/winpane`).
 
-## 설정
+## Limitations
 
-`%APPDATA%\winpane\config.toml`(처음 실행 때 생성). 관리할 앱(`[[apps]]`: exe·title·class·zone), 레이아웃(`[[layouts]]`: auto / grid / zones 비율), 간격, 단축키 조합.
+- Windows of elevated (admin) processes can only be moved if winpane also runs elevated.
+- Windows Terminal tabs share one window. Open a new window (Ctrl+Shift+N) per agent to give each its own zone.
+- Zone borders cannot be dragged to resize yet.
 
-## 한계
+## License
 
-- 관리자 권한으로 실행된 창은 winpane도 관리자로 실행해야 옮겨진다.
-- Windows Terminal의 탭은 창 하나로 취급한다. 에이전트마다 칸을 나누려면 새 창(Ctrl+Shift+N)으로 연다.
-- 칸 크기를 마우스로 조절하는 기능은 아직 없다(놓으면 칸 크기로 돌아간다).
-- 터미널 글꼴은 칸 폭에 `[terminal_font] columns`글자가 들어가게 창마다 맞춘다. 바뀐 창만 잠깐 앞으로 가져와 Ctrl+0, Ctrl+=, Ctrl+- 를 보낸 뒤 원래 창으로 돌아간다.
+Dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option.

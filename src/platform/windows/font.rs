@@ -1,10 +1,11 @@
 //! Windows Terminal 창마다 칸 폭에 맞춰 글꼴 크기를 바꾼다.
 //! 터미널 기본 단축키(Ctrl+0 초기화, Ctrl+= 키우기, Ctrl+- 줄이기)를 그 창에 보낸다.
 
-use crate::config::TermFont;
+use crate::core::config::TermFont;
+use crate::core::engine::Placed;
 use std::collections::HashMap;
 use std::ptr::null_mut;
-use windows_sys::Win32::Foundation::{HWND, RECT};
+use windows_sys::Win32::Foundation::HWND;
 use windows_sys::Win32::System::Threading::{AttachThreadInput, GetCurrentThreadId};
 use windows_sys::Win32::UI::HiDpi::GetDpiForWindow;
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::*;
@@ -53,21 +54,21 @@ impl FontState {
     }
 
     /// 정렬 결과를 받아 바꿀 창을 모아 둔다. 바꿀 것이 있으면 true.
-    pub fn plan(&mut self, f: &TermFont, offset: i32, placed: &[(HWND, String, RECT)]) -> bool {
-        let alive: Vec<isize> = placed.iter().map(|p| p.0 as isize).collect();
+    pub fn plan(&mut self, f: &TermFont, offset: i32, placed: &[Placed]) -> bool {
+        let alive: Vec<isize> = placed.iter().map(|p| p.id).collect();
         self.applied.retain(|k, _| alive.contains(k));
         self.pending.clear();
         if !f.enabled {
             return false;
         }
-        for (h, exe, r) in placed {
-            if !exe.eq_ignore_ascii_case(&f.exe) {
+        for p in placed {
+            if !p.exe.eq_ignore_ascii_case(&f.exe) {
                 continue;
             }
-            let want = (target_size(f, *h, r.right - r.left) + offset).clamp(6, 40);
-            let have = self.applied.get(&(*h as isize)).copied();
-            if have != Some(want) {
-                self.pending.push((*h, want));
+            let h = p.id as HWND;
+            let want = (target_size(f, h, p.zone.width()) + offset).clamp(6, 40);
+            if self.applied.get(&p.id).copied() != Some(want) {
+                self.pending.push((h, want));
             }
         }
         !self.pending.is_empty()
@@ -150,15 +151,3 @@ fn chord(vk: VIRTUAL_KEY) {
     std::thread::sleep(std::time::Duration::from_millis(20));
 }
 
-fn offset_path() -> std::path::PathBuf {
-    crate::config::dir().join("font_offset.txt")
-}
-
-/// 단축키로 조정한 일괄 증감값(pt)
-pub fn load_offset() -> i32 {
-    std::fs::read_to_string(offset_path()).ok().and_then(|s| s.trim().parse().ok()).unwrap_or(0)
-}
-
-pub fn save_offset(v: i32) {
-    let _ = std::fs::write(offset_path(), v.to_string());
-}

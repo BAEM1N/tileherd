@@ -1,0 +1,33 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    strategy:
+      matrix:
+        target: [x86_64-pc-windows-msvc, aarch64-pc-windows-msvc]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+      - name: Inno Setup
+        run: choco install innosetup -y --no-progress
+      - name: Package
+        shell: pwsh
+        run: ./scripts/package.ps1 -Target ${{ matrix.target }}
+      # 코드 서명: SignPath Foundation(오픈소스 무료) 승인 뒤 이 자리에 서명 단계를 넣는다. docs/PRODUCT.md 참고
+      - uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          files: |
+            dist/*.zip
+            dist/*.sha256
+            dist/*-setup.exe

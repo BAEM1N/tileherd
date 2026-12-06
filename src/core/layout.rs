@@ -1,5 +1,5 @@
-use crate::config::Layout;
-use windows_sys::Win32::Foundation::RECT;
+use super::config::Layout;
+use super::Rect;
 
 /// 화면 대비 비율로 적은 칸 [x, y, w, h]
 type Frac = [f64; 4];
@@ -44,7 +44,7 @@ fn grid_fracs(cols: usize, rows: usize) -> Vec<Frac> {
 }
 
 /// 작업 영역 `work`를 레이아웃대로 나눈 칸들. `n`은 자동 레이아웃의 창 개수.
-pub fn zones(layout: &Layout, work: RECT, n: usize, gap: i32) -> Vec<RECT> {
+pub fn zones(layout: &Layout, work: Rect, n: usize, gap: i32) -> Vec<Rect> {
     let w = (work.right - work.left) as f64;
     let h = (work.bottom - work.top) as f64;
     let fracs = if layout.auto {
@@ -58,7 +58,7 @@ pub fn zones(layout: &Layout, work: RECT, n: usize, gap: i32) -> Vec<RECT> {
     };
     let half = gap / 2;
     // 바깥 간격은 gap, 칸 사이 간격도 gap이 되도록 양쪽에서 gap/2씩 줄인다.
-    let inner = RECT {
+    let inner = Rect {
         left: work.left + half,
         top: work.top + half,
         right: work.right - (gap - half),
@@ -73,7 +73,7 @@ pub fn zones(layout: &Layout, work: RECT, n: usize, gap: i32) -> Vec<RECT> {
             let t = inner.top + (f[1] * ih).round() as i32;
             let r = inner.left + ((f[0] + f[2]) * iw).round() as i32;
             let b = inner.top + ((f[1] + f[3]) * ih).round() as i32;
-            RECT { left: l + half, top: t + half, right: r - (gap - half), bottom: b - (gap - half) }
+            Rect { left: l + half, top: t + half, right: r - (gap - half), bottom: b - (gap - half) }
         })
         .collect()
 }
@@ -110,8 +110,8 @@ pub fn assign(pins: &[Option<usize>], zone_count: usize) -> Vec<usize> {
 mod tests {
     use super::*;
 
-    fn work() -> RECT {
-        RECT { left: 0, top: 0, right: 1920, bottom: 1080 }
+    fn work() -> Rect {
+        Rect { left: 0, top: 0, right: 1920, bottom: 1080 }
     }
 
     #[test]
