@@ -19,7 +19,7 @@ $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
 "$hash  $name.zip" | Set-Content "$zip.sha256" -Encoding ascii
 Write-Host "zip: $zip ($hash)"
 
-$iscc = @("$env:ProgramFiles(x86)\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe", "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+$iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe", "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
 if ($iscc) {
   & $iscc /Qp "/DAppVersion=$version" "/DArch=$arch" "/DSourceDir=$root\$stage" "/O$root\dist" packaging\windows\tileherd.iss
   Write-Host "installer: dist/tileherd-$version-windows-$arch-setup.exe"
