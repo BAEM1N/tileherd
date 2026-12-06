@@ -18,6 +18,12 @@ pub const MUTED: Color32 = hex(0x98A1B5);
 pub const ACCENT: Color32 = hex(0x9DB8FF);
 pub const ACCENT_FILL: Color32 = hex(0x7FA0FA);
 pub const WARN: Color32 = hex(0xFFB454);
+pub const WARN_BG: Color32 = hex(0x2A2015);
+pub const ON_ACCENT: Color32 = hex(0x07090E);
+/// 목록 행에 올렸을 때(panel과 panel-2 사이)
+pub const HOVER: Color32 = hex(0x11151E);
+/// 작은 레이아웃 그림의 보조 칸
+pub const ACCENT_DIM: Color32 = hex(0x4B5F94);
 pub const OK: Color32 = hex(0x6FD3A2);
 
 /// 한글이 나오는 시스템 글꼴을 찾는다. IBM Plex Sans KR을 먼저 쓴다.

@@ -281,3 +281,32 @@ pub fn attach_console() {
         SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     }
 }
+
+/// 이 조합을 지금 등록할 수 있는지(다른 프로그램·Windows가 쓰고 있으면 false).
+/// 상주 프로그램이 자기 단축키를 잡고 있으면 그것도 '사용 중'으로 나오므로 부르기 전에 잠시 풀어 둔다.
+pub fn hotkey_free(c: &crate::core::hotkey::Combo) -> Option<bool> {
+    use windows_sys::Win32::UI::Input::KeyboardAndMouse::{RegisterHotKey, UnregisterHotKey};
+    let vk = hotkeys::vk(&c.key)?;
+    const ID: i32 = 0xBF00;
+    unsafe {
+        if RegisterHotKey(null_mut(), ID, hotkeys::mods(c), vk as u32) != 0 {
+            UnregisterHotKey(null_mut(), ID);
+            Some(true)
+        } else {
+            Some(false)
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::core::hotkey::Combo;
+
+    /// 실제 데스크톱이 필요해 CI에서는 건너뛴다: cargo test -- --ignored
+    #[test]
+    #[ignore]
+    fn detects_reserved_and_free_keys() {
+        assert_eq!(super::hotkey_free(&Combo::parse("win+l").unwrap()), Some(false));
+        assert_eq!(super::hotkey_free(&Combo::parse("ctrl+alt+shift+f11").unwrap()), Some(true));
+    }
+}

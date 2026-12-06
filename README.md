@@ -16,7 +16,8 @@ Running five Claude Code / Codex / Gemini CLI sessions in Windows Terminal next 
 - **Re-fills on change**: when a managed window opens, closes or minimizes, the rest re-tile.
 - **Drag to swap**: drop a managed window onto another zone to swap places.
 - **Terminal font fitting**: Windows Terminal font size follows each zone's width, with global +/- hotkeys.
-- **Settings app**: pick apps from currently open windows, edit layouts with live preview, rebind every hotkey by pressing it.
+- **Settings app**: pick apps from currently open windows, edit layouts with thumbnails and live preview, rebind every hotkey by pressing it.
+- **Hotkey conflict check**: flags combos used twice (swap or disable in one click; saving is blocked until resolved) and combos already taken by Windows or other apps.
 - **Light**: single ~6 MB executable, near-zero idle CPU. Per-monitor DPI aware, aligns to visible frames (no shadow gaps).
 
 ## Install (Windows)

@@ -211,3 +211,52 @@ mod tests {
         assert!(prev.1.shift && prev.1.ctrl);
     }
 }
+
+/// 동작마다 지금 정해진 조합(꺼짐은 None). ACTIONS 순서.
+pub fn assigned(modifier: &str, user: &BTreeMap<String, String>) -> Vec<(&'static str, Option<Combo>)> {
+    let defaults = defaults(modifier);
+    ACTIONS
+        .iter()
+        .map(|d| {
+            let s = user.get(d.id).or_else(|| defaults.get(d.id)).cloned().unwrap_or_default();
+            (d.id, Combo::parse(&s))
+        })
+        .collect()
+}
+
+/// 같은 조합을 둘 이상이 쓰는 동작 id 묶음
+pub fn duplicates(list: &[(&'static str, Option<Combo>)]) -> Vec<Vec<&'static str>> {
+    let mut out: Vec<Vec<&'static str>> = Vec::new();
+    for (i, (_, a)) in list.iter().enumerate() {
+        let Some(a) = a else { continue };
+        if list[..i].iter().any(|(_, b)| b.as_ref() == Some(a)) {
+            continue;
+        }
+        let same: Vec<&'static str> = list.iter().filter(|(_, b)| b.as_ref() == Some(a)).map(|(id, _)| *id).collect();
+        if same.len() > 1 {
+            out.push(same);
+        }
+    }
+    out
+}
+
+pub fn label(id: &str) -> &'static str {
+    ACTIONS.iter().find(|d| d.id == id).map(|d| d.label).unwrap_or("")
+}
+
+#[cfg(test)]
+mod dup_tests {
+    use super::*;
+
+    #[test]
+    fn finds_duplicates_once() {
+        let mut u = BTreeMap::new();
+        u.insert("release".to_string(), "ctrl+alt+a".to_string());
+        u.insert("reload".to_string(), "ctrl+alt+a".to_string());
+        let list = assigned("ctrl+alt", &u);
+        let d = duplicates(&list);
+        assert_eq!(d.len(), 1);
+        assert_eq!(d[0], vec!["arrange", "release", "reload"]);
+        assert!(duplicates(&assigned("ctrl+alt", &BTreeMap::new())).is_empty());
+    }
+}

@@ -68,7 +68,12 @@ impl Daemon {
     fn register_hotkeys(&mut self) {
         self.keys = hotkey::effective(&self.engine.cfg.modifier, &self.engine.cfg.hotkeys);
         let mut failed = Vec::new();
+        let mut dup = Vec::new();
         for (i, (_, c)) in self.keys.iter().enumerate() {
+            if self.keys[..i].iter().any(|(_, p)| p == c) {
+                dup.push(c.to_string());
+                continue;
+            }
             let ok = hotkeys::vk(&c.key)
                 .map(|vk| unsafe { RegisterHotKey(self.msg_hwnd, i as i32 + 1, hotkeys::mods(c), vk as u32) } != 0)
                 .unwrap_or(false);
@@ -79,6 +84,9 @@ impl Daemon {
         self.registered = self.keys.len();
         if !failed.is_empty() {
             log(&format!("다른 프로그램이 쓰고 있어 등록하지 못한 단축키: {}", failed.join(", ")));
+        }
+        if !dup.is_empty() {
+            log(&format!("두 동작에 겹쳐 앞 동작에만 등록한 단축키: {}", dup.join(", ")));
         }
     }
 
