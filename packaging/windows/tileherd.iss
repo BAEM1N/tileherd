@@ -21,6 +21,10 @@ UninstallDisplayIcon={app}\tileherd.exe
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
+CloseApplications=no
+VersionInfoVersion={#AppVersion}
+VersionInfoDescription=tileherd installer
+AppVerName=tileherd {#AppVersion}
 #if Arch == "arm64"
 ArchitecturesAllowed=arm64
 ArchitecturesInstallIn64BitMode=arm64
@@ -48,6 +52,20 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: 
 
 [Run]
 Filename: "{app}\tileherd.exe"; Description: "tileherd 실행 / Launch tileherd"; Flags: nowait postinstall skipifsilent
+; 조용히 업데이트(winget 등)한 뒤에도 다시 켠다.
+Filename: "{app}\tileherd.exe"; Flags: nowait runasoriginaluser; Check: WizardSilent
 
 [UninstallRun]
-Filename: "{sys}\taskkill.exe"; Parameters: "/IM tileherd.exe /F"; Flags: runhidden; RunOnceId: "KillWinpane"
+Filename: "{sys}\taskkill.exe"; Parameters: "/IM tileherd.exe /F"; Flags: runhidden; RunOnceId: "KillTileherd"
+; 트레이 메뉴에서 켠 시작 프로그램 항목도 지운다.
+Filename: "{sys}\reg.exe"; Parameters: "delete HKCU\Software\Microsoft\Windows\CurrentVersion\Run /v tileherd /f"; Flags: runhidden; RunOnceId: "DelRunKey"
+
+[Code]
+// 업데이트할 때 실행 중인 tileherd를 먼저 끈다(파일 잠김 방지). 설치가 끝나면 다시 켠다.
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  Code: Integer;
+begin
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/IM tileherd.exe /F', '', SW_HIDE, ewWaitUntilTerminated, Code);
+  Result := '';
+end;

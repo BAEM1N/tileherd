@@ -2,8 +2,8 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
-/// 처음 실행할 때 설정 폴더에 써 두는 기본 설정.
-pub const DEFAULT_CONFIG: &str = r#"# tileherd 설정 — 설정 창(트레이 메뉴 '설정…')에서 고쳐도 되고 이 파일을 직접 고쳐도 된다.
+/// 기본 설정 틀. @APPS@ 자리에 운영체제별 앱이 들어간다.
+const DEFAULT_TEMPLATE: &str = r#"# tileherd 설정 — 설정 창(트레이 메뉴 '설정…')에서 고쳐도 되고 이 파일을 직접 고쳐도 된다.
 # 직접 고친 뒤에는 트레이 메뉴의 '설정 다시 읽기' 또는 Ctrl+Alt+R
 
 # 창 사이와 화면 가장자리 간격(px)
@@ -36,27 +36,7 @@ max = 16       # 보통 터미널 기본 크기와 같게
 
 # 관리 대상 앱. exe는 실행 파일 이름(대소문자 무시), title은 창 제목에 들어간 글자.
 # 둘 다 적으면 둘 다 맞아야 한다. zone = 번호(1부터)를 적으면 그 칸에 고정한다.
-[[apps]]
-exe = "WindowsTerminal.exe"
-
-[[apps]]
-exe = "pwsh.exe"
-
-[[apps]]
-exe = "powershell.exe"
-
-[[apps]]
-exe = "claude.exe"
-
-[[apps]]
-exe = "ChatGPT.exe"
-
-[[apps]]
-exe = "Gemini.exe"
-
-[[apps]]
-exe = "Codex.exe"
-
+@APPS@
 # 레이아웃
 #  auto = true          창 개수에 맞춰 줄과 칸을 정한다 (세로 모니터는 가로세로를 바꾼다)
 #  grid = [열, 행]      같은 크기 칸
@@ -89,6 +69,22 @@ zones = [[0, 0, 0.5, 1], [0.5, 0, 0.25, 0.5], [0.75, 0, 0.25, 0.5], [0.5, 0.5, 0
 name = "가운데 넓게"
 zones = [[0, 0, 0.25, 1], [0.25, 0, 0.5, 1], [0.75, 0, 0.25, 1]]
 "#;
+
+/// 운영체제마다 처음 관리할 앱(실행 파일 이름)
+#[cfg(windows)]
+const DEFAULT_APPS: &[&str] = &["WindowsTerminal.exe", "pwsh.exe", "powershell.exe", "claude.exe", "ChatGPT.exe", "Gemini.exe", "Codex.exe"];
+#[cfg(target_os = "macos")]
+const DEFAULT_APPS: &[&str] = &["Terminal", "iTerm2", "ghostty", "wezterm-gui", "kitty", "alacritty", "Warp", "Claude", "ChatGPT", "Codex"];
+#[cfg(not(any(windows, target_os = "macos")))]
+const DEFAULT_APPS: &[&str] = &[
+    "gnome-terminal-server", "ptyxis", "konsole", "kitty", "alacritty", "wezterm-gui", "ghostty", "xfce4-terminal", "tilix", "warp",
+];
+
+/// 처음 실행할 때 설정 폴더에 써 두는 기본 설정
+pub fn default_text() -> String {
+    let apps: String = DEFAULT_APPS.iter().map(|e| format!("[[apps]]\nexe = \"{e}\"\n\n")).collect();
+    DEFAULT_TEMPLATE.replace("@APPS@", &apps)
+}
 
 /// 직렬화할 때 값 → 표 순서가 되도록 필드 순서를 지킨다.
 #[derive(Serialize, Deserialize, Clone, Debug)]
@@ -223,7 +219,7 @@ pub fn load() -> Result<Config, String> {
     let p = path();
     if !p.exists() {
         std::fs::create_dir_all(dir()).map_err(|e| format!("설정 폴더를 만들 수 없음: {e}"))?;
-        std::fs::write(&p, DEFAULT_CONFIG).map_err(|e| format!("기본 설정을 쓸 수 없음: {e}"))?;
+        std::fs::write(&p, default_text()).map_err(|e| format!("기본 설정을 쓸 수 없음: {e}"))?;
     }
     let text = std::fs::read_to_string(&p).map_err(|e| format!("{} 읽기 실패: {e}", p.display()))?;
     parse(&text).map_err(|e| format!("{} 형식 오류: {e}", p.display()))
@@ -242,7 +238,7 @@ pub fn save(cfg: &Config) -> Result<(), String> {
 }
 
 pub fn default_config() -> Config {
-    parse(DEFAULT_CONFIG).expect("기본 설정은 항상 읽힌다")
+    parse(&default_text()).expect("기본 설정은 항상 읽힌다")
 }
 
 #[cfg(test)]

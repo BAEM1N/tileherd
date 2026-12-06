@@ -19,6 +19,13 @@ $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
 "$hash  $name.zip" | Set-Content "$zip.sha256" -Encoding ascii
 Write-Host "zip: $zip ($hash)"
 
+# 설치 없이 바로 쓰는 단일 실행 파일
+$portable = "dist/$name.exe"
+Copy-Item "target/$Target/release/tileherd.exe" $portable -Force
+$phash = (Get-FileHash $portable -Algorithm SHA256).Hash.ToLower()
+"$phash  $name.exe" | Set-Content "$portable.sha256" -Encoding ascii
+Write-Host "exe: $portable"
+
 $iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe", "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
 if ($iscc) {
   & $iscc /Qp "/DAppVersion=$version" "/DArch=$arch" "/DSourceDir=$root\$stage" "/O$root\dist" packaging\windows\tileherd.iss

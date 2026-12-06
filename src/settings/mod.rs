@@ -17,6 +17,14 @@ enum Page {
     General,
 }
 
+/// 관리할 앱 입력칸의 예시(실행 파일 이름)
+#[cfg(windows)]
+const EXE_HINT: &str = "예: WindowsTerminal.exe";
+#[cfg(target_os = "macos")]
+const EXE_HINT: &str = "예: iTerm2";
+#[cfg(not(any(windows, target_os = "macos")))]
+const EXE_HINT: &str = "예: gnome-terminal-server";
+
 const PAGES: [(Page, &str, &str); 4] = [
     (Page::Apps, "관리할 앱", "자동으로 배치할 창"),
     (Page::Layouts, "레이아웃", "화면 나누는 방식"),
@@ -290,7 +298,7 @@ impl SettingsApp {
             }
             ui.end_row();
             for (i, r) in self.cfg.apps.iter_mut().enumerate() {
-                opt_text(ui, &mut r.exe, "예: WindowsTerminal.exe", 240.0);
+                opt_text(ui, &mut r.exe, EXE_HINT, 240.0);
                 opt_text(ui, &mut r.title, "비우면 모든 창", 200.0);
                 let mut z = r.zone.unwrap_or(0);
                 egui::ComboBox::from_id_salt(("zone", i))
@@ -339,7 +347,7 @@ impl SettingsApp {
         }
         let mut exes: Vec<(String, usize, String)> = Vec::new();
         for w in &self.windows {
-            if w.exe.is_empty() || w.exe.eq_ignore_ascii_case("tileherd.exe") {
+            if w.exe.is_empty() || w.exe.trim_end_matches(".exe").eq_ignore_ascii_case("tileherd") {
                 continue;
             }
             match exes.iter_mut().find(|e| e.0.eq_ignore_ascii_case(&w.exe)) {
@@ -725,7 +733,7 @@ impl SettingsApp {
                         // 버튼
                         ui.horizontal(|ui| {
                             if capturing {
-                                ui.checkbox(&mut self.capture_win, "Win 키 포함");
+                                ui.checkbox(&mut self.capture_win, format!("{} 키 포함", hotkey::WIN_NAME));
                                 if ui.button("취소").clicked() {
                                     action = Some((id, 4));
                                 }

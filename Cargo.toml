@@ -1,11 +1,11 @@
 [package]
 name = "tileherd"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2021"
 description = "Auto-arrange AI agent terminals and desktop apps into your own split layouts"
 license = "MIT OR Apache-2.0"
 readme = "README.md"
-keywords = ["window-manager", "tiling", "windows", "terminal", "ai-agents"]
+keywords = ["window-manager", "tiling", "terminal", "ai-agents", "layout"]
 categories = ["gui", "command-line-utilities"]
 
 [dependencies]
@@ -30,6 +30,21 @@ features = [
   "Win32_UI_WindowsAndMessaging",
 ]
 
+# macOS·Linux 상주 실행
+[target.'cfg(not(windows))'.dependencies]
+global-hotkey = "=0.11.0"
+tray-icon = { version = "=0.28.0", default-features = false }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "=0.6.5"
+objc2-foundation = { version = "=0.3.2", default-features = false, features = ["std", "NSArray", "NSString", "NSURL", "NSDate", "NSGeometry", "NSObjCRuntime", "NSRunLoop"] }
+objc2-app-kit = { version = "=0.3.2", default-features = false, features = ["std", "libc", "NSApplication", "NSResponder", "NSRunningApplication", "NSWorkspace", "NSScreen", "NSEvent", "NSGraphics"] }
+core-foundation = "=0.10.1"
+
+[target.'cfg(all(unix, not(target_os = "macos")))'.dependencies]
+x11rb = { version = "=0.13.2", features = ["randr"] }
+tray-icon = { version = "=0.28.0", default-features = false, features = ["ksni"] }
+
 [build-dependencies]
 winresource = "0.1"
 
@@ -38,3 +53,23 @@ opt-level = "s"
 lto = true
 strip = true
 codegen-units = 4
+
+# cargo deb (scripts/package-linux.sh)
+[package.metadata.deb]
+maintainer = "tileherd contributors"
+copyright = "tileherd contributors, MIT OR Apache-2.0"
+section = "x11"
+priority = "optional"
+# 설정 창(eframe)은 실행할 때 X11/Wayland·OpenGL 라이브러리를 불러온다.
+depends = "$auto, libx11-6, libxkbcommon-x11-0, libgl1"
+# GNOME은 트레이 아이콘을 보려면 AppIndicator 확장이 필요하다(KDE, Xfce 등은 기본 지원).
+suggests = "gnome-shell-extension-appindicator"
+extended-description = """\
+tileherd keeps AI coding agent terminals and AI desktop app windows arranged in your own split \
+layouts. On Linux it needs an X11 session (EWMH window manager)."""
+assets = [
+  ["target/release/tileherd", "usr/bin/", "755"],
+  ["packaging/linux/tileherd.desktop", "usr/share/applications/", "644"],
+  ["assets/tileherd.png", "usr/share/icons/hicolor/256x256/apps/", "644"],
+  ["README.md", "usr/share/doc/tileherd/README", "644"],
+]

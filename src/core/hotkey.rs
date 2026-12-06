@@ -139,6 +139,18 @@ impl Combo {
 
 }
 
+/// 화면에 보일 수식키 이름: Windows 키는 macOS에서 Command, Linux에서 Super
+#[cfg(target_os = "macos")]
+pub const WIN_NAME: &str = "Cmd";
+#[cfg(target_os = "macos")]
+pub const ALT_NAME: &str = "Option";
+#[cfg(windows)]
+pub const WIN_NAME: &str = "Win";
+#[cfg(not(any(windows, target_os = "macos")))]
+pub const WIN_NAME: &str = "Super";
+#[cfg(not(target_os = "macos"))]
+pub const ALT_NAME: &str = "Alt";
+
 impl std::fmt::Display for Combo {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         let mut parts = Vec::new();
@@ -146,13 +158,13 @@ impl std::fmt::Display for Combo {
             parts.push("Ctrl");
         }
         if self.alt {
-            parts.push("Alt");
+            parts.push(ALT_NAME);
         }
         if self.shift {
             parts.push("Shift");
         }
         if self.win {
-            parts.push("Win");
+            parts.push(WIN_NAME);
         }
         parts.push(&self.key);
         write!(f, "{}", parts.join("+"))
@@ -193,7 +205,7 @@ mod tests {
         assert!(c.ctrl && c.alt && c.shift && !c.win);
         assert_eq!(c.to_string(), "Ctrl+Alt+Shift+Left");
         assert_eq!(Combo::parse("Ctrl+Alt+=").unwrap().key, "=");
-        assert_eq!(Combo::parse("cmd+opt+plus").unwrap().to_string(), "Alt+Win+=");
+        assert_eq!(Combo::parse("cmd+opt+plus").unwrap().to_string(), format!("{ALT_NAME}+{WIN_NAME}+="));
         assert!(Combo::parse("").is_none());
         assert!(Combo::parse("hyper+a").is_none());
     }

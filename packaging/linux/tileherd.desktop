@@ -1,0 +1,18 @@
+[Desktop Entry]
+Type=Application
+Name=tileherd
+GenericName=Window Tiler
+Comment=Auto-arrange terminal and AI app windows into your own split layouts
+Comment[ko]=터미널과 AI 앱 창을 나만의 분할 레이아웃으로 자동 배치
+Exec=tileherd
+Icon=tileherd
+Terminal=false
+Categories=Utility;
+Keywords=tile;window;layout;terminal;
+StartupNotify=false
+Actions=settings;
+
+[Desktop Action settings]
+Name=Settings
+Name[ko]=설정
+Exec=tileherd settings

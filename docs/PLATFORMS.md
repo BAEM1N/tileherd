@@ -1,38 +1,56 @@
-# macOS·Linux 지원 계획
+# 운영체제별 지원
 
 ## 구조
 
 | 부분 | 위치 | 운영체제 |
 |---|---|---|
 | 설정, 레이아웃 계산, 배치 순서, 단축키 정의 | `src/core/` | 공통 |
-| 설정 창 (egui) | `src/settings/` | 공통 — 지금도 세 운영체제에서 빌드된다 |
-| 창 목록·이동, 모니터, 상주 실행(트레이·단축키·창 사건) | `src/platform/<os>/` | 운영체제마다 |
+| 설정 창 (egui) | `src/settings/` | 공통 |
+| 상주 루프: 전역 단축키(global-hotkey), 트레이(tray-icon), 설정 창 알림(유닉스 소켓), 창 변화 주기 검사 | `src/platform/unix/` | macOS·Linux 공통 |
+| 창 목록·이동, 모니터, 시작 프로그램 | `src/platform/<os>/` | 운영체제마다 |
 
-새 플랫폼은 `src/platform/unsupported.rs`와 같은 함수(`app_windows`, `monitors`, `place`, `visual_rect`, `foreground`, `cursor`, `run_daemon`, `notify_daemon` 등)를 채우면 된다. 엔진(`core::engine`)은 그대로 쓴다.
+Windows는 Win32 메시지 루프와 WinEvent 훅을 쓰는 자체 상주 루프(`platform/windows/daemon.rs`)를 쓴다.
+macOS·Linux 상주 루프는 0.4초마다 값싼 '변화 표시값'(`change_token`)만 계산하고, 바뀌었을 때만 엔진에 다시 배치를 맡긴다.
 
-CI가 Windows·macOS·Linux에서 `cargo test`와 `clippy`를 돌려 공통 부분이 깨지지 않게 막는다.
+CI가 Windows·macOS·Linux에서 `cargo test`와 `clippy -D warnings`를 돌린다.
+
+## 지금 되는 것
+
+| 기능 | Windows | macOS | Linux (X11) |
+|---|---|---|---|
+| 앱 규칙, 자동·격자·비율 레이아웃 | ✓ | ✓ | ✓ |
+| 열고 닫을 때 다시 채우기 | ✓ (사건 훅) | ✓ (주기 검사) | ✓ (주기 검사) |
+| 전역 단축키 | ✓ | ✓ (Cmd = Win) | ✓ (Super = Win) |
+| 트레이 메뉴 | ✓ | ✓ 메뉴 막대 | ✓ StatusNotifierItem |
+| 설정 창 | ✓ | ✓ | ✓ |
+| 단축키 외부 충돌 검사 | ✓ | — | — (창 관리자 단축키와 겹치면 로그에 남김) |
+| 끌어 놓아 자리 바꾸기 | ✓ | — | — |
+| 칸 번호 보기 | ✓ | — | — |
+| 터미널 글꼴 맞춤 | ✓ Windows Terminal | — | — |
+| 로그인 시 실행 | 레지스트리 Run | LaunchAgent | `~/.config/autostart` |
+
+확인한 환경: Windows 11. Linux는 Xvfb + Openbox에서 목록·배치·자동 다시 채우기·단축키를 확인했다. macOS는 CI 빌드만 했고 실제 Mac에서는 아직 써 보지 않았다.
 
 ## macOS
 
 | 항목 | 방법 |
 |---|---|
-| 창 목록 | `CGWindowListCopyWindowInfo`로 위치·소유 앱, AXUIElement(`kAXWindowsAttribute`)로 조작 대상 |
-| 이동·크기 | `kAXPositionAttribute`, `kAXSizeAttribute` (objc2-application-services) |
-| AX 창 ↔ CGWindowID | 공개 API가 없어 `_AXUIElementGetWindow`(비공개, AeroSpace와 같은 방식) |
-| 권한 | 손쉬운 사용(TCC). 서명이 바뀌면 권한이 풀리므로 Developer ID 고정 서명 필요 |
-| 창 사건 | `AXObserver`(창 생성·소멸·최소화·이동 끝) |
-| 단축키·트레이 | `global-hotkey`, `tray-icon` (tauri-apps) |
-| 하지 않는 것 | Spaces 조작, SIP 해제가 필요한 기능(yabai식 scripting addition) |
-| 터미널 글꼴 | iTerm2(Python API/AppleScript), WezTerm(`wezterm cli`), kitty(`kitty @ set-font-size`)부터 |
+| 창 목록 | `NSWorkspace` 보통 앱 → AX `AXWindows`(표준 창만), 앞뒤 순서는 `CGWindowListCopyWindowInfo` |
+| 창 번호 | `_AXUIElementGetWindow`(비공개, AeroSpace·Rectangle·yabai도 사용) |
+| 이동·크기 | `AXSize` → `AXPosition` → `AXSize` (화면 끝에서 잘리지 않게) |
+| 모니터 | `NSScreen` (`visibleFrame` = 메뉴 막대·Dock 제외) |
+| 권한 | 손쉬운 사용(TCC). 서명이 바뀌면 권한을 다시 줘야 해서 Developer ID 고정 서명이 필요 |
+| 하지 않는 것 | Spaces 조작, SIP 해제가 필요한 기능 |
+| 배포 | universal `.app` → `.dmg`(ad-hoc 서명). Developer ID·공증, Homebrew cask는 다음 |
 
 ## Linux
 
-| 환경 | 방법 | 우선순위 |
+| 환경 | 방법 | 상태 |
 |---|---|---|
-| X11 | EWMH `_NET_CLIENT_LIST`, `_NET_WM_PID`, `WM_CLASS`, `_NET_MOVERESIZE_WINDOW`, `_NET_FRAME_EXTENTS` (x11rb) | 1 |
-| sway | IPC (`swayipc`) — floating으로 옮겨 배치하거나 tiling 트리 조작 | 2 |
-| Hyprland | `hyprctl` 소켓 | 2 |
-| KDE Plasma (Wayland) | KWin 스크립트를 D-Bus(`zbus`)로 넣기 | 3 |
-| GNOME (Wayland) | Shell 확장(JS)을 따로 만든다 | 4 |
+| X11 | EWMH `_NET_CLIENT_LIST_STACKING`, `_NET_WM_PID`(→ `/proc/<pid>/exe`), `WM_CLASS`, `_NET_MOVERESIZE_WINDOW`, `_NET_FRAME_EXTENTS`·`_GTK_FRAME_EXTENTS`, RandR 모니터 (x11rb) | 됨 |
+| sway | IPC (`swayipc`) | 계획 |
+| Hyprland | `hyprctl` 소켓 | 계획 |
+| KDE Plasma (Wayland) | KWin 스크립트를 D-Bus로 넣기 | 계획 |
+| GNOME (Wayland) | Shell 확장(JS) | 계획 |
 
-Wayland에는 다른 앱 창을 옮기는 공통 프로토콜이 없다. 전역 단축키는 X11에서는 `global-hotkey`, Wayland에서는 컴포지터 바인딩이나 xdg-desktop-portal GlobalShortcuts를 쓴다. Flatpak은 다른 앱 창을 다룰 수 없어 배포 형식으로 쓰지 않는다(.deb, .rpm, AUR, AppImage).
+Wayland에는 다른 앱 창을 옮기는 공통 프로토콜이 없다. Flatpak은 다른 앱 창을 다룰 수 없어 배포 형식으로 쓰지 않는다. 배포는 `.deb`와 `.tar.gz`(사용자 폴더 설치 스크립트 포함), 다음은 AUR·`.rpm`·AppImage.
